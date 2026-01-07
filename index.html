@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Boutique - Advanced Cloud</title>
+    <style>
+        :root { --pink-bg: #fdf2f8; --pink-main: #ff85c0; --pink-dark: #d53f8c; --border-color: #fbcfe8; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--pink-bg); padding: 10px; margin: 0; font-weight: 900; }
+        .greeting { background: linear-gradient(135deg, #f687b3, #d53f8c); color: white; padding: 15px; border-radius: 15px; text-align: center; margin-bottom: 15px; }
+        
+        /* Profit & Revenue Dashboard */
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; }
+        .sum-card { padding: 10px; border-radius: 15px; color: white; text-align: center; font-size: 0.8rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .sum-today { background: #38a169; } 
+        .sum-month { background: #2c5282; }
+
+        .card { background: white; padding: 15px; border-radius: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 2.5px solid var(--border-color); }
+        h2 { color: var(--pink-dark); text-align: center; font-size: 1rem; margin-top: 0; }
+        
+        input { width: 100%; padding: 12px; margin: 5px 0; border-radius: 12px; border: 2px solid var(--border-color); box-sizing: border-box; font-weight: 900; }
+        .img-box { border: 2px dashed var(--pink-main); border-radius: 12px; padding: 10px; text-align: center; background: #fff; cursor: pointer; }
+        #previewImg { width: 80px; height: 80px; object-fit: cover; display: none; margin: 5px auto; border-radius: 10px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #fce7f3; padding: 8px 4px; border: 1.5px solid var(--border-color); font-size: 0.65rem; }
+        td { padding: 8px 3px; border: 1.5px solid var(--border-color); text-align: center; font-size: 0.7rem; background: #fff; vertical-align: middle; }
+        
+        .display-img { width: 45px; height: 45px; border-radius: 8px; object-fit: cover; }
+        .btn-sell { background: #3182ce; color: white; border: none; padding: 8px; border-radius: 8px; width: 100%; cursor: pointer; font-weight: 900; }
+        .btn-del { background: #ff4d4f; color: white; border: none; padding: 5px; border-radius: 5px; cursor: pointer; }
+        
+        .btn-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn-view { flex: 1; padding: 12px; border-radius: 12px; border: none; color: white; font-weight: 900; cursor: pointer; font-size: 0.8rem; }
+        
+        .date-header { background: #edf2f7; font-weight: bold; color: #4a5568; text-align: left; padding: 8px; border: 1px solid var(--border-color); }
+
+        /* Modal Style */
+        .modal { display: none; position: fixed; z-index: 200; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+        .modal-content { background: var(--pink-bg); margin: 5% auto; padding: 15px; width: 95%; max-height: 90vh; overflow-y: auto; border-radius: 20px; position: relative; border: 3px solid var(--pink-main); box-sizing: border-box; }
+        .close-btn { position: sticky; top: 0; float: right; font-size: 28px; font-weight: bold; cursor: pointer; color: var(--pink-dark); z-index: 201; }
+        .loader { display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 300; justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+<div id="loading" class="loader">⚙️ စာရင်းများကို ချိတ်ဆက်နေသည်...</div>
+
+<div class="container">
+    <div class="greeting">🌸 PINK BOUTIQUE - v13 🌸</div>
+
+    <div class="summary-grid">
+        <div class="sum-card sum-today" style="background: #3182ce;">📅 ယနေ့ရောင်းရငွေ<br><span id="todayRev">0 Ks</span></div>
+        <div class="sum-card sum-today">📅 ယနေ့အမြတ်<br><span id="todayProfit">0 Ks</span></div>
+        <div class="sum-card sum-month" style="background: #5a67d8;">🗓️ ယခုလရောင်းရငွေ<br><span id="monthRev">0 Ks</span></div>
+        <div class="sum-card sum-month">🗓️ ယခုလအမြတ်<br><span id="monthProfit">0 Ks</span></div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-view" style="background: #6b46c1;" onclick="openModal('logModal')">📜 အရောင်းမှတ်တမ်း</button>
+        <button class="btn-view" style="background: #ed64a6;" onclick="openModal('itemReportModal')">📊 အထည်အလိုက်မှတ်တမ်း</button>
+    </div>
+
+    <div class="card">
+        <h2>➕ ပစ္စည်းအသစ်ထည့်ရန်</h2>
+        <input type="text" id="itemName" placeholder="အထည်အမည်">
+        <div class="img-box" onclick="document.getElementById('fileIn').click()">
+            <img id="previewImg"><span id="uploadTxt">📸 ပုံရွေးရန် နှိပ်ပါ</span>
+            <input type="file" id="fileIn" accept="image/*" style="display:none" onchange="processFile(event)">
+        </div>
+        <div style="display:flex; gap:5px;"><input type="number" id="buyP" placeholder="ဝယ်ဈေး"><input type="number" id="sellP" placeholder="ရောင်းဈေး"></div>
+        <input type="number" id="qty" placeholder="အရေအတွက်">
+        <button style="width:100%; padding:15px; background:var(--pink-main); color:white; border:none; border-radius:12px; font-weight:900;" onclick="saveToCloud()">စာရင်းသွင်းမည် ✨</button>
+    </div>
+
+    <div class="card">
+        <h2>📦 လက်ကျန်စာရင်း (SEARCH)</h2>
+        <input type="text" id="invSearch" placeholder="🔍 ရှာရန်..." onkeyup="filterInventory()">
+        <table>
+            <thead><tr><th>ပုံ/အမည်</th><th>ကျန်</th><th>ရောင်း</th><th></th></tr></thead>
+            <tbody id="inventoryBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="logModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('logModal')">&times;</span>
+        <h2 style="color:#2c5282;">📜 နေ့အလိုက် အရောင်းမှတ်တမ်း</h2>
+        <table>
+            <thead><tr><th>ပုံ/အမည်</th><th>ဝယ်/ရောင်း</th><th>မြတ်</th><th></th></tr></thead>
+            <tbody id="salesLogs"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="itemReportModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('itemReportModal')">&times;</span>
+        <h2 style="color:#d53f8c;">📊 အထည်အလိုက် ရောင်းရမှု</h2>
+        <table>
+            <thead><tr><th>ပုံ</th><th>အထည်အမည်</th><th>ရောင်းရဦးရေ</th><th>ရရှိငွေစုစုပေါင်း</th></tr></thead>
+            <tbody id="itemReportBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwfb6PbiKYyXh32i9X8hXN_mKyOyHJtDp8k9xhvOJM0oMBh_itltD6ejo3n9XWQmHG1sw/exec";
+    let allInventory = []; let base64Image = "";
+
+    function openModal(id) { document.getElementById(id).style.display = 'block'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    window.onclick = function(e) { if(e.target.className==='modal') e.target.style.display='none'; }
+
+    function processFile(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image(); img.src = e.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                    canvas.width = 150; canvas.height = img.height * (150/img.width);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    base64Image = canvas.toDataURL('image/jpeg', 0.6);
+                    document.getElementById('previewImg').src = base64Image;
+                    document.getElementById('previewImg').style.display = 'block';
+                    document.getElementById('uploadTxt').style.display = 'none';
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    async function loadData() {
+        document.getElementById('loading').style.display = 'flex';
+        try {
+            const response = await fetch(SCRIPT_URL); const data = await response.json();
+            allInventory = data.inventory;
+            renderInventory(data.inventory);
+            renderLogsAndSummary(data.logs);
+        } catch(e) { console.log(e); }
+        document.getElementById('loading').style.display = 'none';
+    }
+
+    function renderInventory(items) {
+        const body = document.getElementById('inventoryBody'); body.innerHTML = "";
+        items.forEach((i, idx) => {
+            body.innerHTML += `<tr><td style="text-align:left;"><img src="${i.img || 'https://via.placeholder.com/50'}" class="display-img"><br>${i.name}<br><small>ရောင်း:${parseInt(i.sell).toLocaleString()}</small></td><td>${i.qty}</td><td><input type="number" id="sq-${i.id}" value="1" style="width:35px;"><br><button class="btn-sell" onclick="sellItem('${i.id}', ${i.qty}, ${i.buy}, ${i.sell})">ရောင်း</button></td><td><button class="btn-del" onclick="deleteItem('${i.id}')">🗑️</button></td></tr>`;
+        });
+    }
+
+    function renderLogsAndSummary(logs) {
+        const logBox = document.getElementById('salesLogs'); logBox.innerHTML = "";
+        const reportBox = document.getElementById('itemReportBody'); reportBox.innerHTML = "";
+        let tProfit = 0, tRev = 0, mProfit = 0, mRev = 0;
+        const now = new Date();
+        const itemStats = {};
+
+        // နေ့အလိုက် ခွဲခြားရန် Sort လုပ်ခြင်း
+        const sortedLogs = logs.slice().reverse();
+        let lastDate = "";
+
+        sortedLogs.forEach((l) => {
+            const lDate = new Date(l.date);
+            const dateStr = lDate.toDateString();
+            const profit = parseInt(l.profit || 0);
+            const revenue = parseInt(l.sPrice || 0) * parseInt(l.qty || 0);
+
+            // Dashboard အတွက် ပေါင်းခြင်း
+            if (dateStr === now.toDateString()) { tProfit += profit; tRev += revenue; }
+            if (lDate.getMonth() === now.getMonth() && lDate.getFullYear() === now.getFullYear()) { mProfit += profit; mRev += revenue; }
+
+            // အထည်အလိုက် မှတ်တမ်းတွက်ခြင်း
+            if(!itemStats[l.name]) itemStats[l.name] = { qty: 0, rev: 0, img: l.img };
+            itemStats[l.name].qty += parseInt(l.qty);
+            itemStats[l.name].rev += revenue;
+
+            // နေ့အလိုက် ခေါင်းစဉ်တပ်ခြင်း
+            if (dateStr !== lastDate) {
+                logBox.innerHTML += `<tr><td colspan="4" class="date-header">📅 ${lDate.toLocaleDateString('my-MM', {day:'numeric', month:'long', year:'numeric'})}</td></tr>`;
+                lastDate = dateStr;
+            }
+
+            logBox.innerHTML += `<tr><td style="text-align:left;"><div style="display:flex;"><img src="${l.img || 'https://via.placeholder.com/30'}" style="width:35px; height:35px; border-radius:5px; margin-right:5px;"><div>${l.name} (${l.qty} ထည်)</div></div></td><td>${parseInt(l.bPrice).toLocaleString()}<br>${parseInt(l.sPrice).toLocaleString()}</td><td style="color:green;">+${profit.toLocaleString()}</td><td><button class="btn-del" onclick="deleteLog(${l.rowId})">🗑️</button></td></tr>`;
+        });
+
+        // အထည်အလိုက် မှတ်တမ်း Render လုပ်ခြင်း
+        for (let name in itemStats) {
+            reportBox.innerHTML += `<tr><td><img src="${itemStats[name].img}" class="display-img"></td><td>${name}</td><td>${itemStats[name].qty}</td><td>${itemStats[name].rev.toLocaleString()} Ks</td></tr>`;
+        }
+
+        document.getElementById('todayProfit').innerText = tProfit.toLocaleString() + " Ks";
+        document.getElementById('todayRev').innerText = tRev.toLocaleString() + " Ks";
+        document.getElementById('monthProfit').innerText = mProfit.toLocaleString() + " Ks";
+        document.getElementById('monthRev').innerText = mRev.toLocaleString() + " Ks";
+    }
+
+    async function sellItem(id, curQty, buy, sell) {
+        const sQty = document.getElementById('sq-'+id).value;
+        if(curQty - sQty < 0) return alert("မလောက်ပါ");
+        document.getElementById('loading').style.display = 'flex';
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "sell", id, newQty: curQty-sQty, sellQty: sQty, profit: (sell-buy)*sQty }) });
+        location.reload();
+    }
+
+    async function saveToCloud() {
+        const name = document.getElementById('itemName').value;
+        const buy = document.getElementById('buyP').value; const sell = document.getElementById('sellP').value;
+        const qty = document.getElementById('qty').value;
+        if(!name || !qty) return alert("အချက်အလက်ဖြည့်ပါ");
+        document.getElementById('loading').style.display = 'flex';
+        await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "add", name, buy, sell, qty, img: base64Image }) });
+        location.reload();
+    }
+
+    async function deleteItem(id) { if(confirm("ဖျက်မှာလား?")) { document.getElementById('loading').style.display = 'flex'; await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteItem", id }) }); location.reload(); } }
+    async function deleteLog(rowId) { if(confirm("မှတ်တမ်းဖျက်မှာလား?")) { document.getElementById('loading').style.display = 'flex'; await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ action: "deleteLog", rowId }) }); location.reload(); } }
+    function filterInventory() { const term = document.getElementById('invSearch').value.toLowerCase(); renderInventory(allInventory.filter(i => i.name.toLowerCase().includes(term))); }
+
+    loadData();
+</script>
+</body>
+</html>
